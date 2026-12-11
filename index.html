@@ -111,12 +111,14 @@ body[data-gender="men"] .promo{background:#dbe3e7} body[data-gender="men"] .prom
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let active='Semua',cart=0;\n
+let active='Semua',cart=0;
+
 
 const LAVERA_SUPABASE_URL='https://tdztsgazaaefyfftoryu.supabase.co';
 const LAVERA_SUPABASE_KEY='sb_publishable_RbvYIpIMrBZ585P_anb9OA_x1-2B4u7';
 let laveraClient=null,laveraUser=null;
-initGenderExperience();\nfunction accountStatus(msg){const e=document.getElementById('accountStatus');e.textContent=msg;e.classList.add('show')}
+initGenderExperience();
+function accountStatus(msg){const e=document.getElementById('accountStatus');e.textContent=msg;e.classList.add('show')}
 function clearAccountStatus(){const e=document.getElementById('accountStatus');e.textContent='';e.classList.remove('show')}
 function syncAccountUI(){document.getElementById('accountLinkText').textContent=laveraUser?'Akun':'Masuk'}
 function showAccountTab(tab){clearAccountStatus();const login=tab==='login';document.getElementById('loginTab').classList.toggle('active',login);document.getElementById('signupTab').classList.toggle('active',!login);document.getElementById('loginForm').style.display=login?'grid':'none';document.getElementById('signupForm').style.display=login?'none':'grid';document.getElementById('signedInPanel').style.display='none';document.getElementById('sellerPanel').classList.remove('show');document.getElementById('accountTitle').textContent=login?'Masuk ke akunmu':'Buat akun LAVÉRA'}
@@ -150,7 +152,8 @@ function initGenderExperience(){
  document.querySelectorAll('.product').forEach(p=>p.style.display=p.dataset.gender===g?'':'none');
  active='Semua';filterProducts();document.querySelector('.logo').setAttribute('href','/');document.title='LAVÉRA — '+(g==='men'?'Men’s Edit':'Women’s Edit');
 }
-\nfunction setFilter(cat,el){active=cat;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));el.classList.add('active');filterProducts()}
+
+function setFilter(cat,el){active=cat;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));el.classList.add('active');filterProducts()}
 function choose(cat){let btn=[...document.querySelectorAll('.filter')].find(x=>x.textContent===cat);if(btn)setFilter(cat,btn)}
 function filterProducts(){let q=document.getElementById('search').value.toLowerCase(),shown=0,g=document.body.dataset.gender||'women';document.querySelectorAll('.product').forEach(p=>{let ok=p.dataset.gender===g&&(active==='Semua'||p.dataset.cat===active)&&(!q||p.dataset.name.includes(q)||p.dataset.cat.toLowerCase().includes(q)||p.innerText.toLowerCase().includes(q));p.style.display=ok?'':'none';if(ok)shown++});document.getElementById('empty').style.display=shown?'none':'block'}
 function like(btn){btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡';notice(btn.classList.contains('liked')?'Ditambahkan ke favorit':'Dihapus dari favorit')}
