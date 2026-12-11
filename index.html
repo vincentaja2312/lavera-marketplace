@@ -88,6 +88,7 @@ footer{background:var(--ink);color:#f7eeea;padding:37px 0;margin-top:45px}.foot{
 <p class="account-note">Toko akan berstatus menunggu verifikasi admin sebelum produk dapat ditayangkan.</p></div>
 </section></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let active='Semua',cart=0;
 
@@ -105,7 +106,8 @@ async function loginAccount(e){e.preventDefault();clearAccountStatus();const b=e
 async function logoutAccount(){const {error}=await laveraClient.auth.signOut();if(error){accountStatus(error.message);return}laveraUser=null;syncAccountUI();closeAccount();notice('Kamu berhasil keluar')}
 function showSellerForm(){clearAccountStatus();document.getElementById('signedInPanel').style.display='none';document.getElementById('sellerPanel').classList.add('show')}
 async function submitSeller(e){e.preventDefault();clearAccountStatus();const b=e.submitter;b.disabled=true;b.textContent='MENGIRIM...';try{if(!laveraUser)throw new Error('Silakan masuk terlebih dahulu.');const storeName=document.getElementById('storeName').value.trim();const slugBase=storeName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55);const slug=slugBase+'-'+laveraUser.id.slice(0,6);const {data:existing,error:checkError}=await laveraClient.from('seller_stores').select('id,status').eq('seller_id',laveraUser.id).maybeSingle();if(checkError)throw checkError;if(existing)throw new Error('Akun ini sudah memiliki pendaftaran toko dengan status: '+existing.status+'.');const {error}=await laveraClient.from('seller_stores').insert({seller_id:laveraUser.id,store_name:storeName,slug:slug,description:document.getElementById('storeDescription').value.trim()||null,status:'pending'});if(error)throw error;accountStatus('Pendaftaran toko berhasil dikirim dan menunggu verifikasi admin.');document.getElementById('sellerForm').reset()}catch(err){accountStatus(err.message||'Pendaftaran toko gagal.')}finally{b.disabled=false;b.textContent='KIRIM PENDAFTARAN TOKO'}}
-\nfunction setFilter(cat,el){active=cat;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));el.classList.add('active');filterProducts()}
+
+function setFilter(cat,el){active=cat;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));el.classList.add('active');filterProducts()}
 function choose(cat){let btn=[...document.querySelectorAll('.filter')].find(x=>x.textContent===cat);if(btn)setFilter(cat,btn)}
 function filterProducts(){let q=document.getElementById('search').value.toLowerCase(),shown=0;document.querySelectorAll('.product').forEach(p=>{let ok=(active==='Semua'||p.dataset.cat===active)&&(!q||p.dataset.name.includes(q)||p.dataset.cat.toLowerCase().includes(q)||p.innerText.toLowerCase().includes(q));p.style.display=ok?'':'none';if(ok)shown++});document.getElementById('empty').style.display=shown?'none':'block'}
 function like(btn){btn.classList.toggle('liked');btn.textContent=btn.classList.contains('liked')?'♥':'♡';notice(btn.classList.contains('liked')?'Ditambahkan ke favorit':'Dihapus dari favorit')}
